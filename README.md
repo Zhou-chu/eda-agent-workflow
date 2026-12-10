@@ -1,2 +1,14 @@
-# eda-agent-workflow
-面向嘉立创 EDA 的多 Agent 硬件设计流水线框架。
+# EDA Agent Workflow
+
+面向电子硬件设计、审查与制造交付的多 Agent 工作流框架，以嘉立创 EDA 专业版为首个工具后端。工程师可从已有工程开始，随时手改、试做候选并交回流水线。
+
+当前处于开发前设计阶段。仓库内的接口、时程与兼容性均为设计目标；实测结果将在相应里程碑补齐。
+
+| 文档 | 用途 |
+|---|---|
+| [PRD V1.6（PDF）](docs/requirements/硬件设计工作流平台_PRD_v1.6.pdf) · [可编辑 Word](docs/requirements/硬件设计工作流平台_PRD_v1.6.docx) | 产品范围、子需求、AT-01～26 |
+| [架构设计 V0.1](docs/architecture.md) | 模块职责、数据、接口、并发及验证边界 |
+| [开发计划 V0.1](docs/development-plan.md) | 研发顺序、责任角色、验收与工程风险 |
+| [开发纪律 V0.1](docs/engineering-practices.md) | 分支、契约变更、TDD、CI、实机证据与发布 |
+
+首次施工从开发计划 M0 的 EDA 副本读回、宿主会话绑定和原始工程依赖探测开始。功能状态以通过验收的版本和环境为准。
