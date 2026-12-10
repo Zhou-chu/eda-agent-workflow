@@ -7,7 +7,7 @@
 | 文档 | 用途 |
 |---|---|
 | [PRD V1.6（PDF）](docs/requirements/硬件设计工作流平台_PRD_v1.6.pdf) · [可编辑 Word](docs/requirements/硬件设计工作流平台_PRD_v1.6.docx) | 产品范围、子需求、AT-01～26 |
-| [架构设计 V0.1](docs/architecture.md) | 模块职责、数据、接口、并发及验证边界 |
+| [架构设计 V0.2](docs/architecture.md) | 模块所有权、红队问题、[联调协议](docs/architecture/protocols.md)与[分模块 CI/CD](docs/architecture/delivery.md) |
 | [开发计划 V0.1](docs/development-plan.md) | 研发顺序、责任角色、验收与工程风险 |
 | [开发纪律 V0.1](docs/engineering-practices.md) | 分支、契约变更、TDD、CI、实机证据与发布 |
 
