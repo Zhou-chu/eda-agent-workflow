@@ -91,7 +91,7 @@ data: {"schema_major":1,"run_id":"run-7","plan_revision":"plan-1","sequence":42,
 {"protocol_major":1,"project_id":"p1","scope":{"board_id":"A","variant_id":"standard"},"run_id":"run-7","station_id":"pcb","attempt_id":"a2","operation_id":"op-36","base_revision":"r15","capability":"eda.export_coordinates","inputs":["artifact-19"],"lease_epoch":3,"expires_at":"2026-12-10T12:00:00Z","authorization_ref":"grant-9","budget":{"max_seconds":60}}
 ```
 
-内部传输基线为 `/internal/v1/executors/register` 和 `/internal/v1/executors/{id}/claims`（POST，空闲时 204，领到操作时 200）；执行器向 `/internal/v1/operations/{op}/heartbeat` 和 `/internal/v1/operations/{op}/result` POST 回执。心跳返回续租截止时刻及未处理控制指令。执行器恢复时向同一操作的 `/reconcile` 上报本地回执及外部读回，返回 resolved、pending 或 needs_decision。相同结果重复送达返回既有受理号；同操作不同结果转入待核对。接口仅接受匹配的执行器身份、作用域与代次，旧执行端可向对账入口提交历史证据。
+内部传输基线为 `/internal/v1/executors/register` 和 `/internal/v1/executors/{id}/claims`（POST，空闲时 204，领到操作时 200）；执行器向 `/internal/v1/operations/{op}/heartbeat` 和 `/internal/v1/operations/{op}/result` POST 回执。心跳返回续租截止时刻及未处理控制指令。执行器恢复时向同一操作的 `/reconcile` 上报本地回执及外部读回，返回 resolved、pending 或 needs_decision。服务端对 operation_id 的有效结果实施唯一约束，在一个事务中登记受理号、产物引用、任务终态、该结果已确定的后继任务及完成事件。同一操作的匹配结果重报返回原受理号；同操作不同摘要转入待核对并保留原受理。result 响应丢失不产生新的逻辑任务。接口仅接受匹配的执行器身份、作用域与代次，旧执行端可向对账入口提交历史证据。
 
 租约代次保护平台采纳；工作站对独占设备另设本地互斥锁，外部系统具备幂等键时传递稳定操作号。设备不能验证代次时，租约过期不足以证明设备空闲，须由执行端确认旧动作收尾或人工解除占用。无法按操作号核对的外部提交保留 unknown，输出已有证据和一个核对待办。
 
@@ -99,7 +99,7 @@ Codex、Claude Code 各自登记 create/list/locate/read/resume 能力及支持�
 
 ## 模块内部提交顺序
 
-1. **计划与派工**。主 Agent 返回 plan_proposal。workflow 验证范围、能力、图和预算，通过 domain 获取当前基线后在同一事务写 plan、attempt、租约和待派发事件。持久出站记录成功后再调用执行端。发布事件与客户端响应可分别重试。
+1. **计划与派工**。主 Agent 返回 plan_proposal。workflow 验证范围、能力、图和预算，通过 domain 获取当前基线，提交计划、待执行任务及相应出站事件。工作站主动 claim 时，调度器在独立事务中检查任务状态、资源、所有者与代次并授予唯一有效租约。两个工作站并发竞争时仅成功者取得操作；没有可领项的一方收到 204。事件派发进程可重投运行图通知，不能创建第二项任务。见[从采纳到回执对账的时序](../architecture.md#采纳候选后的派工与对账)。
 2. **产物与采纳**。执行端上传暂存文件并读回摘要。storage 验证完整性，将文件固定到不可变位置，domain 在事务中写引用、候选和出站事件。事务失败保留可回收孤立文件；回收设宽限期并检查引用及活动上传。采纳时再次核对 expected_head、有效授权和冲突状态；人工原件的处理遵循工作站能力。
 3. **审查与放行**。review 以规则版本、输入签名和工况建立证据，domain 在条件写事务中比较当前修订、清单摘要及有效证据版本，并记录放行与出站事件。新输入使证据失效时，旧放行保留为历史；后续交接再次校验授权、当前清单和交接状态。
 4. **故障后的最终状态**。事件按 run 有序处理并持久化投影检查点。事务成功而投影积压时，命令返回已受理，界面显示同步中。恢复从已提交事件重建；旧尝试不能改写新尝试。Sentry 采样事件用于诊断，业务决定、证据和制造交接以持久账本为准。
